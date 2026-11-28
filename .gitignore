@@ -8,3 +8,5 @@ Dependency/
 *.DS_Store/
 *.DS_Store
 .vscode/
+.clangd
+
