@@ -20,6 +20,12 @@
 
 #include <new>
 
+#include <cstring>
+
+#ifdef _WIN32
+#	define strtok_r strtok_s
+#endif /*_WIN32*/
+
 ::std::variant<::std::string, ::Util::ScanByIDErrorCode>
 Util::scanByID(
 	::std::string_view const path,
@@ -47,32 +53,32 @@ Util::scanByID(
 	::std::fseek(fp, 0, SEEK_SET);
 	data = new (::std::nothrow) char[size + 1];
 	if (not data) {
-		fclose(fp);
+		::std::fclose(fp);
 		return MEM;
 	}
 
 	/* THIS IS NOT SAFE IF THE READ IS STOPPED VIA INTERRUPT !!! */
-	if (size != fread(data, 1, size, fp)) {
-		fclose(fp);
+	if (size != ::std::fread(data, 1, size, fp)) {
+		::std::fclose(fp);
 		rv = IO;
 		goto cleanup;
 	}
 	
-	fclose(fp);
+	::std::fclose(fp);
 
-	for (line = strtok_r(data, "\n", &stateptr);
+	for (line = ::strtok_r(data, "\n", &stateptr);
 			line;
-			line = strtok_r(nullptr, "\n", &stateptr)) {
+			line = ::strtok_r(nullptr, "\n", &stateptr)) {
 		char *sep, *lineID, *lineEntry;
 
-		if (not (sep = strchr(line, '|')))
+		if (not (sep = ::std::strchr(line, '|')))
 			continue;
 		else
 			*sep = '\0';
 
 		lineID = line, lineEntry = sep + 1;
 
-		if (!strcmp(lineID, ID.data())) {
+		if (!::std::strcmp(lineID, ID.data())) {
 			rv = ::std::string(lineEntry);
 			goto cleanup;
 		}

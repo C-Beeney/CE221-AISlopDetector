@@ -17,7 +17,7 @@
 |---------------------------------------------------------------------------*/
 
 #include <View/View.hxx>
-#include <_abort.h>
+#include <cstdlib>
 
 View::View::View(
 	::std::optional<::std::reference_wrapper<::Model::Model>> model
@@ -25,4 +25,8 @@ View::View::View(
 }
 
 void
-::View::View::display(SubmitEvent &_ [[maybe_unused]]) const { abort(); }
+::View::View::display(
+	SubmitEvent &_ [[maybe_unused]]
+) const {
+	::std::abort();
+}
